@@ -3,8 +3,8 @@
 A gift website for Aenox Challenge #03: Wrapped in Code.
 
 **Repo link:** https://github.com/hamza-riaz-29/keys-back
-**YT video link:** 
-**Live link:** 
+**YT video link:** https://youtube.com/shorts/Bwy6o7c4yOY?si=z8pg2o0h6JIz62jN
+**Live link:** https://hamza-riaz-29.github.io/keys-back
 
 ## Who it's for
 
