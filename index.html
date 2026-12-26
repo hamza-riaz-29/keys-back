@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keys Back</title>
+<meta name="description" content="A small gift from me, to me. Walk through a dark house and turn the lights back on.">
+<meta name="theme-color" content="#1b2140">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b2140'/><rect x='9' y='7' width='14' height='18' fill='%23ffd27a'/><path d='M16 7v18M9 16h14' stroke='%231b2140' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#232a4a; --panel:#1b2140; --fog:#99a0bb; --lamp:#ffd27a; --ink:#22336b; --text:#eef0fa; --soft:#b9c0dc;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--panel);color:var(--text);font:400 1.0625rem/1.5 "Bricolage Grotesque",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+[hidden]{display:none!important}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.stage{position:relative;overflow:hidden;background:linear-gradient(#232a4a,#3d4670 60%,#67688c)}
+.stage svg{position:absolute;inset:auto 0 0;width:100%;height:calc(100% - 44px);overflow:visible}
+.bar{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;padding:6px 8px}
+.bar button{min-height:44px;padding:0 12px;font-size:.95rem;color:var(--text);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8b94bd}
+
+.room{cursor:pointer;outline:none}
+.dark{fill:#141934;opacity:.8;transition:opacity 1.4s ease;pointer-events:all}
+.lit .dark{opacity:0}
+.frame{fill:none;stroke:transparent;stroke-width:3}
+.room:hover .frame{stroke:#ffd27a88}
+.here .frame,.room:focus-visible .frame{stroke:var(--lamp)}
+.far{fill:#4a5078}
+.far .w{fill:#3b4168;transition:fill 1.6s}
+.neigh .w{fill:var(--lamp)}
+.bulbs circle{fill:#4a5078;transition:fill 1s}
+.neigh .bulbs circle{fill:var(--lamp)}
+.fog{pointer-events:none;transition:opacity 2s}
+.breathe .dark{animation:br 10s ease-in-out infinite;transition:none}
+@keyframes br{0%,100%{opacity:.85}40%{opacity:.05}}
+
+.panel{padding:18px 22px calc(18px + env(safe-area-inset-bottom));min-height:316px;display:flex;flex-direction:column;background:var(--panel)}
+.hooks{display:flex;gap:4px;margin-bottom:12px}
+.hooks svg{width:26px;height:34px}
+.hooks .k{opacity:0;transform:translateY(-8px);transition:.5s}
+.hooks .on .k{opacity:1;transform:none}
+h1{font-size:1.75rem;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:10px;text-wrap:balance}
+.panel p{max-width:34em;text-wrap:pretty}
+.panel p+p{margin-top:.6em}
+.acts{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.btn{position:relative;overflow:hidden;min-height:52px;padding:0 22px;border-radius:8px;background:var(--lamp);color:#241c3a;font-weight:600;flex:1 1 auto;max-width:26em}
+.btn.quiet{background:none;color:var(--text);box-shadow:inset 0 0 0 1.5px #6d77a6;flex:0 1 auto}
+.hold{background:#38406e;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;gap:12px}
+.hold i{position:absolute;inset:0;background:#b3762a;transform:scaleX(var(--p,0));transform-origin:left}
+.hold span{position:relative}
+.hold svg{position:relative;width:26px;height:26px;transform:rotate(calc(var(--p,0)*90deg))}
+
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#d8a24a;color:var(--ink);overflow:auto}
+.paper{max-width:36rem;min-height:100%;margin:auto;padding:36px 24px 40px 52px;background:#eef3fb;
+  background-image:linear-gradient(90deg,transparent 38px,#e58a98 38px,#e58a98 40px,transparent 40px),repeating-linear-gradient(#0000 0 31px,#bccdeb 31px 32px)}
+.hand{font:400 1.25rem/32px Kalam,"Segoe Print",cursive}
+.hand p{margin-bottom:32px}
+.paper label{display:block;font:400 1.25rem/32px Kalam,cursive}
+.paper textarea{display:block;width:100%;height:96px;margin:0 0 16px;padding:0 8px;border:0;border-radius:4px;background:#fff9;font:400 1.25rem/32px Kalam,cursive;color:var(--ink);resize:none;box-shadow:0 0 0 1.5px #6f86c0}
+.paper .btn{background:var(--ink);color:#fff}
+.paper .btn.quiet{background:#eef3fb;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.paper :focus-visible{outline-color:#b3435a}
+.paper .small{font:400 1rem/1.4 "Bricolage Grotesque",sans-serif;min-height:1.4em;margin-top:12px;background:#eef3fb}
+
+@media(min-width:860px){
+  .app{grid-template:minmax(0,1fr)/minmax(0,1.35fr) minmax(360px,1fr)}
+  .panel{padding:0 56px;justify-content:center}
+  .panel .acts{margin-top:0;padding-top:28px}
+  .stage svg{height:calc(100% - 70px)}
+  h1{font-size:2.6rem;margin-bottom:16px}
+  .panel{font-size:1.2rem}
+  .hooks svg{width:34px;height:44px}.hooks{margin-bottom:24px}
+}
+@media(max-height:600px) and (max-width:859px){.panel{min-height:0;padding-top:12px}h1{font-size:1.4rem}.app{height:auto;min-height:100dvh;grid-template-rows:300px auto}}
+@media(prefers-reduced-motion:reduce){.dark,.hooks .k,.fog,.far .w,.bulbs circle{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" id="stage" aria-label="The house">
+    <div class="bar">
+      <button id="bad">I'm having a bad night</button>
+      <button id="snd" aria-pressed="true">Sound on</button>
+    </div>
+    <svg viewBox="0 0 360 400" preserveAspectRatio="xMidYMax meet">
+      <defs>
+        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#99a0bb" stop-opacity="0"/><stop offset=".55" stop-color="#99a0bb" stop-opacity=".55"/><stop offset="1" stop-color="#99a0bb" stop-opacity=".8"/></linearGradient>
+      </defs>
+      <circle cx="292" cy="38" r="15" fill="#dfe3f2"/>
+      <g id="far" class="far"></g>
+      <rect class="fog" id="fog" x="-1200" y="90" width="2800" height="290" fill="url(#fg)"/>
+      <rect x="-1200" y="372" width="2800" height="60" fill="#2b2f4d"/>
+
+      <!-- walls -->
+      <path d="M40 58H186V162H320V376H40Z" fill="#8a4640"/>
+      <path d="M34 50H192V60H34ZM180 158H326V168H180Z" fill="#6d3533"/>
+      <path d="M56 50V34H92V50Z" fill="#46608f"/><path d="M52 34H96V29H52Z" fill="#37507c"/>
+
+      <!-- bedroom -->
+      <g class="room" data-i="1">
+        <rect x="48" y="66" width="130" height="94" fill="#a98add"/>
+        <path d="M48 146H178V160H48Z" fill="#6f4fa6"/>
+        <rect x="66" y="78" width="30" height="34" fill="#cfe0ff"/><path d="M81 78V112M66 95H96" stroke="#6f4fa6" stroke-width="2.5"/>
+        <path d="M100 112H108V150H100ZM168 126H174V150H168Z" fill="#5b3a2c"/>
+        <path d="M106 130H170V145H106Z" fill="#fff"/><path d="M124 124Q150 118 170 130V145H124Z" fill="#f2b544"/>
+        <ellipse cx="115" cy="126" rx="10" ry="6" fill="#fff"/>
+        <path d="M150 66V80" stroke="#4d3578" stroke-width="2"/><path d="M142 90L146 79H154L158 90Z" fill="#ffe6a8"/>
+        <rect class="dark" x="48" y="66" width="130" height="94"/><rect class="frame" x="49" y="67" width="128" height="92"/>
+      </g>
+
+      <!-- rooftop -->
+      <g class="room" data-i="5">
+        <rect x="187" y="64" width="133" height="94" fill="#fff0"/>
+        <path d="M190 74Q250 104 318 92" fill="none" stroke="#1b2140" stroke-width="1.5"/>
+        <path d="M318 90V158" stroke="#4a3436" stroke-width="3"/>
+        <g class="bulbs"><circle cx="206" cy="82" r="3"/><circle cx="224" cy="88" r="3"/><circle cx="243" cy="92" r="3"/><circle cx="262" cy="95" r="3"/><circle cx="281" cy="95" r="3"/><circle cx="300" cy="94" r="3"/></g>
+        <path d="M206 140H262M212 134V158M256 134V158" stroke="#c98a4b" stroke-width="4" stroke-linecap="round"/><path d="M210 139H258" stroke="#e7d3a4" stroke-width="3" stroke-dasharray="3 2"/>
+        <path d="M276 158V146H290V158Z" fill="#b5603d"/><path d="M283 146Q274 138 276 130Q284 134 283 146Q290 136 294 134Q292 144 283 146" fill="#4d9a6a"/>
+        <path class="dark" d="M187 158V130H320V158Z" style="fill:#fff0"/>
+        <rect class="frame" x="189" y="66" width="130" height="90"/>
+      </g>
+
+      <!-- mirror -->
+      <g class="room" data-i="2">
+        <rect x="48" y="174" width="130" height="92" fill="#e87f8d"/><path d="M48 254H178V266H48Z" fill="#a8465a"/>
+        <ellipse cx="102" cy="208" rx="21" ry="27" fill="#8c4a2f"/><ellipse cx="102" cy="208" rx="17" ry="23" fill="#d9f0f5"/>
+        <path d="M92 226Q92 212 102 212Q112 212 112 226Q108 231 102 231Q96 231 92 226Z" fill="#46608f"/><circle cx="102" cy="204" r="7" fill="#c98f68"/><path d="M95 203Q96 195 102 195Q109 195 109 203Q102 199 95 203Z" fill="#2b2233"/>
+        <path d="M66 238H140V244H66ZM70 244H75V258H70ZM131 244H136V258H131Z" fill="#8c4a2f"/>
+        <path d="M150 258V222" stroke="#8c4a2f" stroke-width="2.5"/><path d="M142 224L146 210H156L160 224Z" fill="#ffe6a8"/>
+        <rect x="124" y="229" width="8" height="9" fill="#f2b544"/>
+        <rect class="dark" x="48" y="174" width="130" height="92"/><rect class="frame" x="49" y="175" width="128" height="90"/>
+      </g>
+
+      <!-- desk -->
+      <g class="room" data-i="4">
+        <rect x="186" y="174" width="126" height="92" fill="#5b9ddb"/><path d="M186 254H312V266H186Z" fill="#2f659c"/>
+        <path d="M196 196H234V200H196Z" fill="#7a4630"/><path d="M199 182H204V196H199ZM206 185H210V196H206ZM212 180H218V196H212Z" fill="#f2b544"/><path d="M221 184H226V196H221Z" fill="#e87f8d"/>
+        <path d="M206 232H300V238H206ZM212 238H217V258H212ZM289 238H294V258H289Z" fill="#7a4630"/>
+        <path d="M232 208H270V230H232Z" fill="#1f2747"/><path d="M226 230H276V233H226Z" fill="#cfd6ea"/>
+        <path d="M237 214H250M241 219H262M241 224H256" stroke="#7fe0b8" stroke-width="2"/>
+        <path d="M288 232V214L278 206" fill="none" stroke="#1f2747" stroke-width="2.5"/><path d="M270 208L282 199L284 209Z" fill="#ffe6a8"/>
+        <rect class="dark" x="186" y="174" width="126" height="92"/><rect class="frame" x="187" y="175" width="124" height="90"/>
+      </g>
+
+      <!-- front door -->
+      <g class="room" data-i="0">
+        <rect x="48" y="280" width="130" height="92" fill="#eda63c"/><path d="M48 362H178V372H48Z" fill="#a8652a"/>
+        <path d="M86 362V300Q86 294 92 294H126Q132 294 132 300V362Z" fill="#2f7a6b"/><path d="M93 303H125V324H93ZM93 330H125V354H93Z" fill="#3f9482"/>
+        <circle cx="127" cy="329" r="2.6" fill="#ffe6a8"/>
+        <path d="M80 362H138V368H80Z" fill="#8a4640"/>
+        <path d="M150 312H172" stroke="#7a4630" stroke-width="3"/><path d="M155 312V320M161 312V322M167 312V319" stroke="#fff3d0" stroke-width="2.5"/>
+        <path d="M109 280V287" stroke="#7a4630" stroke-width="2"/><circle cx="109" cy="289" r="3.5" fill="#fff3d0"/>
+        <path d="M58 362V340L66 362" stroke="#46608f" stroke-width="4" fill="none"/>
+        <rect class="dark" x="48" y="280" width="130" height="92"/><rect class="frame" x="49" y="281" width="128" height="90"/>
+      </g>
+
+      <!-- kitchen -->
+      <g class="room" data-i="3">
+        <rect x="186" y="280" width="126" height="92" fill="#63b89f"/><path d="M186 362H312V372H186Z" fill="#35766a"/>
+        <path d="M194 332H304V362H194Z" fill="#f1e2c4"/><path d="M192 328H306V333H192Z" fill="#7a4630"/><path d="M230 333V362M268 333V362" stroke="#b99d72" stroke-width="2"/>
+        <path d="M212 314H236V326Q224 330 212 326ZM236 317L248 313" fill="#cfd6ea" stroke="#cfd6ea" stroke-width="3"/>
+        <path d="M218 308Q214 302 219 297M228 308Q224 302 229 297" stroke="#fff" stroke-width="2" fill="none"/>
+        <path d="M264 317H277V328H264ZM277 319Q283 322 277 325" fill="#e87f8d" stroke="#e87f8d" stroke-width="1.5"/>
+        <path d="M258 296H300V299H258Z" fill="#7a4630"/><path d="M262 286H270V296H262ZM274 284H282V296H274ZM286 287H294V296H286Z" fill="#f2b544"/>
+        <rect class="dark" x="186" y="280" width="126" height="92"/><rect class="frame" x="187" y="281" width="124" height="90"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="panel">
+    <div class="hooks" id="hooks" role="img"></div>
+    <div id="say" aria-live="polite"></div>
+    <div class="acts" id="acts"></div>
+  </section>
+</main>
+
+<dialog id="letter" aria-label="A letter">
+  <div class="paper">
+    <div class="hand" id="letterText" tabindex="-1"></div>
+    <label for="note">One line for the next bad night:</label>
+    <textarea id="note" maxlength="160"></textarea>
+    <div class="acts">
+      <button class="btn" id="save">Save the line</button>
+      <button class="btn quiet" id="shut">Back to the house</button>
+    </div>
+    <p class="small" id="saved" role="status"></p>
+  </div>
+</dialog>
+
+<script>
+/* ---------- Words. Change anything here to make it more yours. ---------- */
+const ROOMS = [
+  { name:'The front door',
+    dark:"You let them in, and they hurt you. You keep asking yourself how you didn't see it.",
+    lit:"You opened the door because you trust people. What they did with that is theirs to carry. The door still works, and now you choose who it opens for." },
+  { name:'The bedroom',
+    dark:"It's 2 a.m. You're having the same argument again, with someone who isn't even here.",
+    lit:"You don't have to win that argument tonight. They're not in this room any more. The bed is yours, and so is tomorrow morning." },
+  { name:'The mirror',
+    dark:"Their words are still stuck to the glass. Some days you read them like facts.",
+    lit:"They saw you for a while. You've known yourself your whole life. Look again, without their words in the way." },
+  { name:'The kitchen',
+    dark:"You've been careful with everybody's feelings, and left yours for later.",
+    lit:"Later is now. Make the chai. Sit down while it's still hot. Looking after yourself starts with small, boring things like this." },
+  { name:'The desk',
+    dark:"It's hard to build anything when a voice in your head keeps saying you can't.",
+    lit:"That voice was theirs. These hands are yours, and they still know how to make things. Start small. Start badly. Just start." },
+  { name:'The rooftop',
+    dark:"Up here it feels like you're the only one awake in the whole city.",
+    lit:"Now look at the other windows. A few people let you down, and there are still good ones out there. You can knock on a door too." }
+];
+const LETTER = [
+  "To the one who lives here,",
+  "Some people came into this house, broke things and left. You've been cleaning up ever since, and blaming yourself for the mess.",
+  "You can stop blaming yourself. Trusting them wasn't stupid. Being hurt by it isn't weakness.",
+  "You don't have to wait for their sorry to start feeling better. That was the last key they had, and it's on your hook now.",
+  "Some nights the lights will go off again. That's all right. You know where the switches are.",
+  "And when someone good knocks, someone who has shown you they're careful with things, you're allowed to open the door.",
+  "I'm on your side.",
+  "Me"
+];
+
+/* ---------- State, kept only on this device ---------- */
+const $ = id => document.getElementById(id);
+const get = k => { try { return JSON.parse(localStorage.getItem('keysback.'+k)); } catch { return null; } };
+const put = (k,v) => { try { localStorage.setItem('keysback.'+k, JSON.stringify(v)); return true; } catch { return false; } };
+const saved = get('lit');
+const lit = ROOMS.map((_,i) => Array.isArray(saved) && saved[i] === true);
+let here = -1, sound = true;
+const stage = $('stage'), rooms = [...document.querySelectorAll('.room')];
+const allLit = () => lit.every(Boolean);
+
+/* ---------- The street behind the house ---------- */
+(() => {
+  let s = '';
+  const seed = n => { const x = Math.sin(n*91.7)*4375.5; return x - Math.floor(x); };
+  for (let x=-1100, n=1; x<1450; n++) {
+    const w = 44+seed(n)*46, h = 80+seed(n+50)*130, y = 376-h;
+    s += `<rect x="${x}" y="${y}" width="${w-4}" height="${h}"/>`;
+    for (let wy=y+12; wy<350; wy+=24) for (let wx=x+9; wx<x+w-16; wx+=17)
+      if (seed(wx+wy*3) > .45) s += `<rect class="w" x="${wx}" y="${wy}" width="8" height="11"/>`;
+    x += w;
+  }
+  $('far').innerHTML = s;
+})();
+
+const KEY = '<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="13" cy="13" r="4.6"/><path d="M13 18V30M13 25H17M13 29.5H18"/></g>';
+$('hooks').innerHTML = ROOMS.map(() => `<svg viewBox="0 0 26 34"><path d="M13 1V6Q13 9 16 8" fill="none" stroke="#7d87b5" stroke-width="2.2" stroke-linecap="round"/><g class="k" color="#ffd27a">${KEY}</g></svg>`).join('');
+
+function paint() {
+  rooms.forEach(r => {
+    const i = +r.dataset.i;
+    r.classList.toggle('lit', lit[i]);
+    r.classList.toggle('here', i === here);
+    r.setAttribute('role','button'); r.setAttribute('tabindex','0');
+    r.setAttribute('aria-label', `${ROOMS[i].name}, light ${lit[i] ? 'on' : 'off'}`);
+  });
+  const n = lit.filter(Boolean).length;
+  [...$('hooks').children].forEach((h,i) => h.classList.toggle('on', i < n));
+  $('hooks').setAttribute('aria-label', `${n} of ${ROOMS.length} keys back`);
+  stage.classList.toggle('neigh', lit[5]);
+  $('fog').style.opacity = 1 - n/ROOMS.length*.85;
+}
+
+/* ---------- Panel ---------- */
+function show(title, paras, buttons) {
+  const box = $('say'); box.textContent = '';
+  const h = document.createElement('h1'); h.textContent = title; box.append(h);
+  paras.forEach(t => { const p = document.createElement('p'); p.textContent = t; box.append(p); });
+  $('acts').textContent = '';
+  buttons.forEach(b => $('acts').append(b));
+  paint();
+}
+function btn(label, fn, quiet) {
+  const b = document.createElement('button');
+  b.className = 'btn' + (quiet ? ' quiet' : ''); b.textContent = label; b.onclick = fn; return b;
+}
+function next() {
+  const i = lit.findIndex((v,j) => !v && j > here);
+  return i > -1 ? i : lit.findIndex(v => !v);
+}
+function go(i, focus) {
+  stage.classList.remove('breathe');
+  here = i; const r = ROOMS[i];
+  if (!lit[i]) show(r.name, [r.dark], [holdButton(i)]);
+  else show(r.name, [r.lit], [allLit() ? btn('Read the letter', openLetter) : btn('Next room', () => go(next(), true))]);
+  if (focus) $('acts').firstChild.focus({preventScroll:true});
+}
+
+/* Hold to turn the key. A plain click from a screen reader also works. */
+function holdButton(i) {
+  const b = document.createElement('button');
+  b.className = 'btn hold';
+  b.innerHTML = `<i></i><svg viewBox="0 0 26 34">${KEY}</svg><span>Hold to take this key back</span>`;
+  let raf = 0, p = 0, held = false, done = false, last = 0;
+  const step = t => {
+    const dt = Math.min(50, t-last); last = t;
+    p = Math.max(0, Math.min(1, p + dt/(held ? 1100 : -350)));
+    b.style.setProperty('--p', p);
+    if (p >= 1) return finish();
+    raf = held || p > 0 ? requestAnimationFrame(step) : 0;
+  };
+  const down = () => { if (done || held) return; held = true; wake(); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+  const up = () => { held = false; };
+  const finish = () => { if (done) return; done = true; cancelAnimationFrame(raf); light(i); };
+  b.onpointerdown = e => { if (e.button) return; try { b.setPointerCapture(e.pointerId); } catch {} down(); };
+  b.onpointerup = b.onpointercancel = b.onblur = up;
+  b.oncontextmenu = e => e.preventDefault();
+  let keyed = false;
+  b.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); keyed = true; down(); } };
+  b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); up(); } };
+  b.onclick = e => { if (e.detail === 0 && !keyed) finish(); };
+  return b;
+}
+function light(i) {
+  lit[i] = true; put('lit', lit); chime(lit.filter(Boolean).length - 1);
+  if (navigator.vibrate) navigator.vibrate(30);
+  go(i, true);
+}
+
+function home() {
+  here = -1; stage.classList.remove('breathe');
+  const note = get('note');
+  if (allLit()) show('The lights are still on.', note ? ['You left yourself this:', `“${note}”`] : ['Tap any room to visit it again.'],
+    [btn('Read the letter', openLetter), btn('Start over', () => { lit.fill(false); put('lit', lit); home(); }, true)]);
+  else show("They had keys to your house. Let's get them back.",
+    ['Six rooms are dark. Go through them one at a time, as slowly as you like.'],
+    [btn(lit.some(Boolean) ? 'Keep going' : 'Go inside', () => go(next(), true))]);
+}
+
+/* ---------- Bad night: breathe with the lights ---------- */
+$('bad').onclick = () => {
+  here = -1;
+  const note = get('note');
+  show('Breathe with the house.', [
+    'In while the lights come up. Out while they fade. Nothing else to do right now.',
+    note ? `You wrote this for tonight: “${note}”` : 'Then message one person you trust. “Can you talk for a bit?” is enough.',
+    "If you don't feel safe, call your local emergency number or go to someone nearby."
+  ], [btn("I'm a bit steadier", home)]);
+  stage.classList.add('breathe');
+};
+
+/* ---------- Letter ---------- */
+$('letterText').innerHTML = LETTER.map(() => '<p></p>').join('');
+[...$('letterText').children].forEach((p,i) => p.textContent = LETTER[i]);
+function openLetter() { $('note').value = get('note') || ''; $('saved').textContent = ''; $('letter').showModal(); $('letterText').focus(); $('letter').scrollTop = 0; }
+$('shut').onclick = () => $('letter').close();
+$('letter').addEventListener('close', home);
+$('save').onclick = () => {
+  $('saved').textContent = put('note', $('note').value.trim())
+    ? "Saved on this device only. You'll see it when you come back."
+    : "This browser is blocking storage, so the line can't be saved. Copy it somewhere safe.";
+};
+
+/* ---------- Sound: each light adds one soft note ---------- */
+let ac;
+function wake() { if (!sound) return; try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); } catch {} }
+function chime(n) {
+  if (!sound || !ac) return;
+  [261.6,329.6,392,440,523.3,659.3].slice(0,n+1).forEach((f,k) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + k*.13;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.09,t+.02); g.gain.exponentialRampToValueAtTime(.0005,t+2);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+2.1);
+  });
+}
+$('snd').onclick = () => { sound = !sound; $('snd').textContent = 'Sound ' + (sound ? 'on' : 'off'); $('snd').setAttribute('aria-pressed', sound); };
+
+rooms.forEach(r => {
+  r.onclick = () => go(+r.dataset.i);
+  r.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(+r.dataset.i, true); } };
+});
+home();
+</script>
+</body>
+</html>
